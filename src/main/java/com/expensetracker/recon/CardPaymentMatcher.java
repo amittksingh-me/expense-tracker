@@ -19,16 +19,26 @@ public final class CardPaymentMatcher {
 
     /** The matched card, or {@code null} if none; fails loud if it matches more than one. */
     public Account match(String bank, String description) {
-        String desc = description.toLowerCase();
+        String desc = squash(description);
         List<Account> hits = cards.stream()
                 .filter(c -> !c.skip())
                 .filter(c -> c.mandateBank() != null && c.mandateBank().equalsIgnoreCase(bank))
-                .filter(c -> c.paymentPattern() != null && desc.contains(c.paymentPattern().toLowerCase()))
+                .filter(c -> c.paymentPattern() != null && desc.contains(squash(c.paymentPattern())))
                 .toList();
         if (hits.size() > 1) {
             throw new IllegalStateException("cc-payment matches multiple cards: \"" + description
                     + "\" -> " + hits.stream().map(Account::label).toList());
         }
         return hits.isEmpty() ? null : hits.get(0);
+    }
+
+    /**
+     * Lower-case and strip all whitespace, mirroring {@code Rule}'s whitespace-insensitive match.
+     * Statement narrations run words together at column boundaries ({@code Axis Ba} →
+     * {@code AxisBankCre}) or split one word apart ({@code AxisBank} → {@code Axi sBank}), so a
+     * raw substring test would miss the very debits this matcher exists to resolve.
+     */
+    private static String squash(String s) {
+        return s.toLowerCase().replaceAll("\\s+", "");
     }
 }
