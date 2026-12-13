@@ -31,4 +31,13 @@ rules:
   - { pattern: 'SALARY',           tag: SALARY }
   - { pattern: 'Hly Int',          tag: INTEREST }
   - { pattern: 'Int.Pd',           tag: INTEREST }
-  - { pattern: 'YOUR SELF TRANSFER NAME', tag: SELF_TRANSFER }
+  - { pattern: 'Interest paid',    sign: CREDIT, tag: INTEREST }
+  - { pattern: 'auto_redemption',  sign: CREDIT, tag: INTEREST }
+  - { pattern: 'ACH YOURINSURER',  sign: DEBIT,  tag: EXPENSE }   # e.g. term-insurance premium
+  # Self transfers: match the COUNTERPARTY, scoped to the account that does NOT belong to them.
+  # This stops a merchant/insurer narration that merely mentions the holder's own name from
+  # being mis-tagged. Replace the placeholders; add one pair per family member.
+  - { account: HDFC,  pattern: 'YOUR SPOUSE NAME', tag: SELF_TRANSFER }   # account you own
+  - { account: NIYO,  pattern: 'YOUR SPOUSE NAME', tag: SELF_TRANSFER }   # account you own
+  - { account: 'YES', pattern: 'YOUR NAME',        tag: SELF_TRANSFER }   # spouse's account
+  - { account: ICICI, pattern: 'YOUR NAME',        tag: SELF_TRANSFER }   # spouse's account
